@@ -14,6 +14,12 @@ jobs:
       - name: Checkout code 
         uses: actions/checkout@v3
 
+      - name: Azure Login
+        uses: azure/login@v2
+        with:
+          creds: ${{ secrets.AZURE_CREDENTIALS }}
+
+
       - name: Setup .NET # Sets up the .NET environment.
         uses: actions/setup-dotnet@v3
         with: 
@@ -26,4 +32,11 @@ jobs:
         run: dotnet build ./AspNetCoreActions.sln --configuration Release --no-restore
 
       - name: Publish # Publishes the project's build artifacts.
-        run: dotnet publish ./AspNetCoreActions.sln --configuration Release --no-build
+        run: dotnet publish ./AspNetCoreActions.sln -c Release -o ./publish
+
+
+      - name: Deploy to Azure WebApp
+        uses: azure/webapps-deploy@v2
+        with:
+          app-name: wa-test-ci-001
+          package: ./publish
