@@ -1,0 +1,29 @@
+name: PublishForCICD 
+
+on: # Events that trigger the workflow.
+  workflow_dispatch:
+  push:
+    branches: 
+      - main 
+
+
+jobs: 
+  publish:
+    runs-on: ubuntu-latest 
+    steps: 
+      - name: Checkout code 
+        uses: actions/checkout@v3
+
+      - name: Setup .NET # Sets up the .NET environment.
+        uses: actions/setup-dotnet@v3
+        with: 
+          dotnet-version: '8.0.x' 
+
+      - name: Restore dependencies # Restores the NuGet packages.
+        run: dotnet restore ./AspNetCoreActions.sln
+
+      - name: Build # Builds the project.
+        run: dotnet build ./AspNetCoreActions.sln --configuration Release --no-restore
+
+      - name: Publish # Publishes the project's build artifacts.
+        run: dotnet publish ./AspNetCoreActions.sln --configuration Release --no-build
